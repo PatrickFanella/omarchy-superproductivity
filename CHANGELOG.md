@@ -10,6 +10,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Compatibility
+
+- Requires Omarchy 4.6. Checked against package `4.6.1-1`.
+- Settings are read and saved when the widget sits in the new `centerBegin`, `centerEnd`, or `tray` bar sections. Before this, saving one setting from those sections could drop the others.
+- `TaskPopup.qml` is rebuilt from the Omarchy 4.6.1 keyboard popup, so the panel clears notched bars, morphs between neighboring panels, and follows the animation toggle. Quick Add still opens at the center of the screen.
+- Theme colors are read through `Commons.Color`, because a bare `Color` now resolves to a QtQuick type.
+- The plugin follows the Omarchy display language and its date format instead of the locale the shell started with.
+
+### Fixed
+
+- Panel action buttons take their width from their label again.
+
 ### Added
 
 - Centered Quick Add modal with a wide, tall task input, a syntax hint, and an aligned Add & switch checkbox and submit button.

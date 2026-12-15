@@ -19,6 +19,21 @@ test("service reads saved inline settings through a scoped shell", () => {
   assert.equal(result.autoStartNext, true)
   assert.equal(result.notificationUrgency, "normal")
 })
+test("settings are read and kept in every Omarchy 4.6 bar section", () => {
+  const entry = {id: "patrickfanella.superproductivity", alertVolume: 40}
+  for (const section of ["left", "centerBegin", "center", "centerEnd", "right", "tray"]) {
+    const barConfig = {layout: {[section]: [entry]}}
+    const service = {shell: {barConfig}, pluginId: entry.id}
+    service.entriesIn = qmlFunction("Service.qml", "entriesIn", service)
+    assert.equal(qmlFunction("Service.qml", "configEntry", service)()?.alertVolume, 40, section)
+    let saved
+    const panel = {bar: {shell: {barConfig, updateEntryInline: (id, values) => {saved = values; return true}}},
+      settings: {}, moduleName: entry.id, tr: key => key}
+    qmlFunction("Panel.qml", "persistSetting", panel)("autoStartNext", true, "Auto next")
+    assert.deepEqual(JSON.parse(JSON.stringify(saved)), {alertVolume: 40, autoStartNext: true}, section)
+  }
+})
+
 test("settings writer submits only its own entry and reports rejection", () => {
   let request
   const ctx = {bar: {shell: {updateEntryInline: (id, values) => {request = {id, values}; return true}}},
@@ -94,12 +109,12 @@ test("popup positions the painted card at screen center and preserves bar anchor
   const source = fs.readFileSync(path.join(__dirname, "..", "TaskPopup.qml"), "utf8")
   const binding = source.match(/readonly property point cardOrigin: (\{[^]*?^  \})/m)
   assert.ok(binding)
-  assert.match(source, /x: root\.cardOrigin\.x/)
-  assert.match(source, /y: root\.cardOrigin\.y/)
+  assert.match(source, /x: root\.morphed\(root\.morphFrom\.x, root\.cardOrigin\.x\)/)
+  assert.match(source, /y: root\.morphed\(root\.morphFrom\.y, root\.cardOrigin\.y\)/)
   const ctx = {centerOnScreen: true, screenW: 2160, screenH: 1350,
-    contentWidth: 840, contentHeight: 240, Qt: {point: (x, y) => ({x, y})},
+    contentWidth: 840, contentHeight: 240, drawnHeight: 240, Qt: {point: (x, y) => ({x, y})},
     anchorItem: {}, bar: {}, centerOnBar: false, margin: 10, gap: 10,
-    barPos: "top", barH: 26, barW: 26, anchorScreenPos: {x: 1000, y: 0}, anchorW: 40, anchorH: 26}
+    barPos: "top", barThickness: 26, anchorScreenPos: {x: 1000, y: 0}, anchorW: 40, anchorH: 26}
   const position = vm.runInNewContext("(function() " + binding[1] + ")", ctx)
   assert.deepEqual(position(), {x: 660, y: 555})
   ctx.centerOnScreen = false

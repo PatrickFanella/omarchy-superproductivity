@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Commons as Commons
 import "Model.js" as Model
 import "ActionModel.js" as Actions
 import "I18n.js" as I18n
@@ -14,7 +15,7 @@ Item {
   readonly property string pluginId: "patrickfanella.superproductivity"
   readonly property string pluginDir: decodeURIComponent(Qt.resolvedUrl(".").toString().replace(/^file:\/\//, "")).replace(/\/$/, "")
   readonly property string helperPath: pluginDir + "/backend/superproductivity.py"
-  readonly property string localeName: I18n.resolveLocale(Qt.locale().name)
+  readonly property string localeName: I18n.resolveLocale(Commons.I18n.language)
 
   property var snapshot: ({ ok: true, currentTask: null, todayTasks: [] })
   property string errorText: ""
@@ -143,7 +144,7 @@ Item {
   function entriesIn(config) {
     var groups = []
     if (config && config.bar && config.bar.layout) {
-      var regions = ["left", "center", "right"]
+      var regions = ["left", "centerBegin", "center", "centerEnd", "right", "tray"]
       for (var i = 0; i < regions.length; i++) {
         var list = config.bar.layout[regions[i]]
         if (list && typeof list.length === "number") groups.push(list)

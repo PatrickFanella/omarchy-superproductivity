@@ -36,14 +36,17 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python3 -m py_compile backend/superproductivity.py
-      - name: Validate plugin and lint QML against Omarchy
+      - name: Validate plugin and lint QML against Omarchy 4.6.1
         run: |
           git init /tmp/omarchy
           git -C /tmp/omarchy remote add origin https://github.com/basecamp/omarchy.git
-          git -C /tmp/omarchy fetch --depth 1 origin b86d4505c11b71f90b7bd14d6a80676863a70775
+          git -C /tmp/omarchy fetch --depth 1 origin 9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c
           git -C /tmp/omarchy checkout --detach FETCH_HEAD
           /tmp/omarchy/bin/omarchy-plugin-validate .
-          qmllint -I /tmp/omarchy/shell BarWidget.qml Panel.qml Service.qml
+          # As the qs module, so Panel.qml is not taken for its own base type.
+          mkdir /tmp/qml
+          ln -s /tmp/omarchy/shell /tmp/qml/qs
+          qmllint -I /tmp/qml BarWidget.qml Panel.qml Service.qml
       - name: Verify deterministic default sound
         run: |
           sha256sum assets/timer-complete.wav > /tmp/sound-before.sha256

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 import "I18n.js" as I18n
@@ -13,8 +14,8 @@ BarWidget {
     : null
   readonly property var task: engine ? engine.currentTask : null
   readonly property string localeName: engine && engine.localeName
-    ? engine.localeName : I18n.resolveLocale(Qt.locale().name)
-  readonly property var formattingLocale: Qt.locale()
+    ? engine.localeName : I18n.resolveLocale(Commons.I18n.language)
+  readonly property var formattingLocale: Qt.locale(Commons.I18n.formatLocale)
   readonly property var nextScheduledTask: engine ? engine.nextScheduledTask : null
   readonly property real nextScheduledStartMs: engine && isFinite(Number(engine.nextScheduledStartMs))
     ? Number(engine.nextScheduledStartMs) : 0
@@ -143,8 +144,8 @@ BarWidget {
       text: root.labelText
       textFormat: Text.PlainText
       elide: Text.ElideRight
-      color: root.timerExpired || root.errorText !== "" ? (root.bar ? root.bar.urgent : Color.urgent)
-                                                        : (root.bar ? root.bar.barForeground : Color.foreground)
+      color: root.timerExpired || root.errorText !== "" ? (root.bar ? root.bar.urgent : Commons.Color.urgent)
+                                                        : (root.bar ? root.bar.barForeground : Commons.Color.foreground)
       font.family: root.bar ? root.bar.fontFamily : Style.font.family
       font.pixelSize: Style.font.body
       renderType: Text.NativeRendering
