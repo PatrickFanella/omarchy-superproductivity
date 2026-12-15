@@ -33,13 +33,13 @@ The animated preview uses synthetic task and project names. The static [reduced-
 - Opens a centered Quick Add modal from a middle-click, an IPC command or an optional hotkey.
 - Alerts once when a countdown expires or a scheduled task reaches its start time, whether idle or tracking.
 - Tests notifications and previews alert sounds. Panel previews use the displayed volume; IPC previews use the configured volume.
-- Localizes the bar, panel, accessibility text, errors, statuses, and notifications from the system locale, with per-key English fallback.
+- Localizes the bar, panel, accessibility text, errors, statuses, and notifications from the Omarchy display language, with per-key English fallback.
 - Opens or focuses the Super Productivity desktop app.
 - Keeps one polling and mutation service across all monitors.
 
 ### Languages
 
-The plugin follows the system locale. It supports English, German, Spanish, French, Italian, Brazilian Portuguese, Dutch, Polish, Croatian, and Simplified Chinese. Missing translations fall back to English per key.
+The plugin follows the language picked under **Setup > Region > Language**, without a shell restart. Dates and times use that language's format. It supports English, German, Spanish, French, Italian, Brazilian Portuguese, Dutch, Polish, Croatian, and Simplified Chinese. Missing translations fall back to English per key.
 
 The plugin localizes its interface, accessibility text, statuses, errors, and notifications. Task titles, project names, tags, Quick Add syntax, settings keys, and IPC or CLI values remain unchanged.
 
@@ -47,7 +47,7 @@ The plugin localizes its interface, accessibility text, statuses, errors, and no
 
 ### Requirements
 
-- Omarchy with the shell plugin system.
+- Omarchy 4.6 or newer.
 - Super Productivity desktop app with its local REST API enabled.
 - Python 3.10 or later.
 - A direct REST API token environment override, or a private regular token file owned by your user with no group or world permissions. Mode `0600` is recommended.
@@ -433,7 +433,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests/test_backend.py tests/test_p
 node --test tests/*.test.js
 PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile backend/superproductivity.py
 omarchy plugin validate .
-qmllint -I /usr/share/omarchy/shell BarWidget.qml Panel.qml Service.qml TaskPopup.qml
+mkdir -p /tmp/omarchy-qml && ln -sfn /usr/share/omarchy/shell /tmp/omarchy-qml/qs
+qmllint -I /tmp/omarchy-qml BarWidget.qml Panel.qml Service.qml TaskPopup.qml
 python3 scripts/generate_default_sound.py
 git diff --exit-code -- assets/timer-complete.wav
 python3 scripts/generate_preview_assets.py

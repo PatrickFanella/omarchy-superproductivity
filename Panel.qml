@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 import "I18n.js" as I18n
@@ -50,8 +51,8 @@ Panel {
 
   readonly property var task: engine ? engine.currentTask : null
   readonly property string localeName: engine && engine.localeName
-    ? engine.localeName : I18n.resolveLocale(Qt.locale().name)
-  readonly property var formattingLocale: Qt.locale()
+    ? engine.localeName : I18n.resolveLocale(Commons.I18n.language)
+  readonly property var formattingLocale: Qt.locale(Commons.I18n.formatLocale)
   readonly property var nextScheduledTask: engine ? engine.nextScheduledTask : null
   readonly property real nextScheduledStartMs: engine && isFinite(Number(engine.nextScheduledStartMs))
     ? Number(engine.nextScheduledStartMs) : 0
@@ -81,9 +82,9 @@ Panel {
   readonly property bool refreshing: engine ? engine.refreshing === true : false
   readonly property var todayTasks: unfinishedTasks(engine ? engine.todayTasks : [])
   readonly property var visibleTodayTasks: visibleTasks(todayTasks, searchField.text)
-  readonly property color foreground: Color.popups.text
-  readonly property color urgent: Color.urgent
-  readonly property color accent: Color.accent
+  readonly property color foreground: Commons.Color.popups.text
+  readonly property color urgent: Commons.Color.urgent
+  readonly property color accent: Commons.Color.accent
   readonly property color dim: Util.alpha(foreground, 0.66)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property real progress: estimateMs > 0
@@ -356,7 +357,7 @@ Panel {
         // updateEntryInline replaces the entry, so retain every saved option.
         var values = Object.assign({}, settings || {})
         var layout = api.barConfig && api.barConfig.layout ? api.barConfig.layout : {}
-        var sections = ["left", "center", "right"]
+        var sections = ["left", "centerBegin", "center", "centerEnd", "right", "tray"]
         for (var s = 0; s < sections.length; s++) {
           var entries = layout[sections[s]] || []
           for (var i = 0; i < entries.length; i++)
@@ -1390,7 +1391,7 @@ Panel {
                 height: parent.height
                 radius: parent.radius
                 color: root.taskOverdue ? root.urgent : root.accent
-                Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                Behavior on width { NumberAnimation { duration: Style.duration(260); easing.type: Easing.OutCubic } }
               }
             }
 
@@ -1635,7 +1636,7 @@ Panel {
                         visible: root.quickAddSwitchValue
                         anchors.centerIn: parent
                         text: "✓"
-                        color: Color.popups.background
+                        color: Commons.Color.popups.background
                         font.family: root.fontFamily
                         font.pixelSize: Style.font.caption
                         font.bold: true
@@ -1916,7 +1917,7 @@ Panel {
         width: goTopButton.width + Style.space(4)
         height: goTopButton.height + Style.space(4)
         radius: Style.cornerRadius
-        color: Color.popups.background
+        color: Commons.Color.popups.background
         border.width: goTopButton.activeFocus ? 2 : 1
         border.color: goTopButton.activeFocus ? root.accent : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.4)
         visible: root.goTopVisible
@@ -2266,7 +2267,6 @@ Panel {
     id: action
     property string accessibleText: text
     signal triggered()
-    implicitWidth: Math.max(Style.space(76), contentItem ? contentItem.implicitWidth + Style.space(24) : 0)
     bordered: true
     foreground: root.foreground
     fontFamily: root.fontFamily

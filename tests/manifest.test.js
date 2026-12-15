@@ -58,9 +58,9 @@ test("sound previews queue immutable volume snapshots", () => {
 test("service and bar use the runtime localization catalog", () => {
   assert.match(serviceSource, /import "I18n\.js" as I18n/)
   assert.match(barSource, /import "I18n\.js" as I18n/)
-  assert.match(serviceSource, /localeName:\s*I18n\.resolveLocale\(Qt\.locale\(\)\.name\)/)
+  assert.match(serviceSource, /localeName:\s*I18n\.resolveLocale\(Commons\.I18n\.language\)/)
   assert.match(serviceSource, /function tr\(key, args\)/)
-  assert.match(barSource, /engine\.localeName[\s\S]*I18n\.resolveLocale\(Qt\.locale\(\)\.name\)/)
+  assert.match(barSource, /engine\.localeName[\s\S]*I18n\.resolveLocale\(Commons\.I18n\.language\)/)
 })
 
 test("notification bodies are translated without changing alert protocol values", () => {
@@ -84,7 +84,7 @@ test("localized service display values do not replace English IPC fields", () =>
 
 test("panel routes display text through runtime localization", () => {
   assert.match(panelSource, /import "I18n\.js" as I18n/)
-  assert.match(panelSource, /engine\.localeName[\s\S]*I18n\.resolveLocale\(Qt\.locale\(\)\.name\)/)
+  assert.match(panelSource, /engine\.localeName[\s\S]*I18n\.resolveLocale\(Commons\.I18n\.language\)/)
   assert.match(panelSource, /function tr\(key, args\)/)
   assert.match(panelSource, /I18n\.warningText\(localeName, code\)/)
   assert.match(panelSource, /I18n\.resultText\(localeName, result\)/)
@@ -94,11 +94,11 @@ test("panel routes display text through runtime localization", () => {
   assert.match(panelSource, /I18n\.requestErrorText\(localeName, error\)/)
 })
 
-test("panel separates resolved translation locale from raw system date formatting locale", () => {
+test("panel separates resolved translation locale from the Omarchy date formatting locale", () => {
   assert.doesNotMatch(panelSource, /resultState\.toUpperCase\(\)/)
   assert.doesNotMatch(panelSource, /Accessible\.name:\s*resultState\s*\+/)
-  assert.match(panelSource, /localeName:[\s\S]*I18n\.resolveLocale\(Qt\.locale\(\)\.name\)/)
-  assert.match(panelSource, /formattingLocale:\s*Qt\.locale\(\)/)
+  assert.match(panelSource, /localeName:[\s\S]*I18n\.resolveLocale\(Commons\.I18n\.language\)/)
+  assert.match(panelSource, /formattingLocale:\s*Qt\.locale\(Commons\.I18n\.formatLocale\)/)
   assert.match(panelSource, /formattingLocale\.toString\(new Date\(stamp\), Locale\.ShortFormat\)/)
   assert.match(panelSource, /formattingLocale\.timeFormat\(Locale\.ShortFormat\)/)
   assert.doesNotMatch(panelSource, /Qt\.locale\(localeName\)/)
@@ -108,9 +108,9 @@ test("panel separates resolved translation locale from raw system date formattin
   assert.match(panelSource, /resultState:\s*root\.mutationState/)
 })
 
-test("bar separates resolved translation locale from raw system time formatting locale", () => {
-  assert.match(barSource, /localeName:[\s\S]*I18n\.resolveLocale\(Qt\.locale\(\)\.name\)/)
-  assert.match(barSource, /formattingLocale:\s*Qt\.locale\(\)/)
+test("bar separates resolved translation locale from the Omarchy time formatting locale", () => {
+  assert.match(barSource, /localeName:[\s\S]*I18n\.resolveLocale\(Commons\.I18n\.language\)/)
+  assert.match(barSource, /formattingLocale:\s*Qt\.locale\(Commons\.I18n\.formatLocale\)/)
   assert.match(barSource, /formattingLocale\.timeFormat\(Locale\.ShortFormat\)/)
   assert.doesNotMatch(barSource, /Qt\.locale\(localeName\)/)
   assert.doesNotMatch(barSource, /Model\.formatStartTime\(nextScheduledStartMs\)/)
