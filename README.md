@@ -61,7 +61,7 @@ Enable the local REST API in **Super Productivity → Settings → Misc**. Super
 Install and enable the plugin:
 
 ```bash
-omarchy plugin add https://github.com/subculture-collective/omarchy-superproductivity.git --enable
+omarchy plugin add https://github.com/PatrickFanella/omarchy-superproductivity.git --enable
 ```
 
 If the widget does not appear, refresh plugin discovery:
